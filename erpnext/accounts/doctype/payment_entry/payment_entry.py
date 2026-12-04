@@ -1400,7 +1400,17 @@ class PaymentEntry(AccountsController):
 	# Paid amount is auto allocated in the reference document by default.
 	# Clear the reference document which doesn't have allocated amount on validate so that form can be loaded fast
 	def clear_unallocated_reference_document_rows(self):
+<<<<<<< HEAD
 		self.set("references", self.get("references", {"allocated_amount": ["not in", [0, None, ""]]}))
+=======
+		allocated_rows = self.get("references", {"allocated_amount": ["not in", [0, None, ""]]})
+		self.flags.removed_unallocated_references = len(self.get("references")) - len(allocated_rows)
+		self.set("references", allocated_rows)
+		# Exchange gain/loss journals link to a submitted entry's rows by idx
+		if self.docstatus == 0:
+			for idx, row in enumerate(self.references, start=1):
+				row.idx = idx
+>>>>>>> 1a33f93 (fix(accounts): keep payment entry reference row index stable for exchange gain/loss)
 		# A new document has no rows yet; the delete would only take gap locks that deadlock concurrent inserts.
 		if not self.is_new():
 			frappe.db.sql(
